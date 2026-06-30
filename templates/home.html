@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Book Library</title>
+    <style>
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fb;
+        color: #333;
+        padding: 40px 20px;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #2c3e50;
+      }
+
+      /* ✨ UPDATED: Combined Search & Sort Control Bar ✨ */
+      .controls-bar {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        margin-bottom: 35px;
+      }
+      .controls-bar form {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+      }
+      .search-group, .sort-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .controls-bar input[type="text"] {
+        padding: 8px 14px;
+        font-size: 0.9rem;
+        border: 1px solid #dcdde1;
+        border-radius: 6px;
+        width: 240px;
+        outline: none;
+      }
+      .controls-bar input[type="text"]:focus {
+        border-color: #3498db;
+      }
+      .controls-bar button {
+        padding: 8px 16px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .controls-bar button:hover {
+        background-color: #2980b9;
+      }
+      .controls-bar select {
+        padding: 8px 16px;
+        border: 1px solid #dcdde1;
+        border-radius: 6px;
+        background-color: #f8f9fa;
+        cursor: pointer;
+      }
+
+      /* ✨ NEW: No Results Alert State ✨ */
+      .no-results {
+        text-align: center;
+        padding: 50px 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      }
+      .no-results h3 {
+        color: #7f8c8d;
+        margin-bottom: 10px;
+      }
+      .no-results a {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      /* Responsive Library Grid */
+      .library-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 30px;
+      }
+
+      /* Elegant Book Card Layout */
+      .book-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+      .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Book Cover Container */
+      .book-cover-wrapper {
+        background-color: #e9ecef;
+        height: 340px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-bottom: 1px solid #f1f3f5;
+      }
+      .book-cover {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Ensures the cover fits cleanly inside the card framework */
+        transition: transform 0.3s ease;
+      }
+      .book-card:hover .book-cover {
+        transform: scale(1.03);
+      }
+
+      /* Book Information Content */
+      .book-info {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+      .book-title {
+        font-size: 1.15rem;
+        color: #1a252f;
+        margin-bottom: 6px;
+        line-height: 1.4;
+      }
+      .meta-year {
+        font-size: 0.85rem;
+        color: #8898aa;
+        margin-bottom: 12px;
+      }
+      .author-info {
+        margin-top: auto; /* Pushes the author block neatly to the bottom of the card */
+        padding-top: 12px;
+        border-top: 1px solid #f1f3f5;
+      }
+      .author-name {
+        font-size: 0.95rem;
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .author-dates {
+        font-size: 0.8rem;
+        color: #9ba8b6;
+      }
+
+      /* Delete Button */
+      .card-actions {
+        margin-top: 15px;
+        padding-top: 10px;
+      }
+
+      .delete-btn {
+        width: 100%;
+        padding: 8px 12px;
+        background-color: #fff;
+        color: #e74c3c;
+        border: 1px solid #f5c6cb;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      /* Turns solid red on focus/hover states */
+      .delete-btn:hover {
+        background-color: #e74c3c;
+        color: white;
+        border-color: #e74c3c;
+        box-shadow: 0 2px 8px rgba(231, 76, 60, 0.2);
+      }
+
+      /* Success flash message styling */
+      .flash-messages {
+        margin: 15px 0;
+      }
+      .alert-success {
+        padding: 12px;
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        border-radius: 4px;
+        font-family: sans-serif;
+      }
+
+      /* Spacer for looks */
+      .spacer-v-30 {
+        height: 30px;
+        /* explicit block display ensures the height is respected */
+        display: block; 
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="container">
+      <h1>📚 Digital Book Gallery</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-messages">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      
+      <!-- ✨ UPDATED UNIFIED SEARCH & SORT FORM ✨ -->
+      <div class="controls-bar">
+        <form method="GET" action="/">
+          
+          <!-- Search Inputs -->
+          <div class="search-group">
+            <input 
+              type="text" 
+              name="search" 
+              placeholder="Search by title or author..." 
+              value="{{ current_search }}"
+            >
+            <button type="submit">Search</button>
+          </div>
+          
+          <!-- Sort Dropdown -->
+          <div class="sort-group">
+            <label for="sort_by">Sort By:</label>
+            <select name="sort_by" id="sort_by" onchange="this.form.submit()">
+              <option value="title" {% if current_sort == 'title' %}selected{% endif %}>Book Title (A-Z)</option>
+              <option value="author" {% if current_sort == 'author' %}selected{% endif %}>Author Name (A-Z)</option>
+              <option value="year" {% if current_sort == 'year' %}selected{% endif %}>Publication Year (Newest)</option>
+            </select>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- ✨ CONDITIONAL RESULTS HANDLING ✨ -->
+      {% if books %}
+        <div class="library-grid">
+          {% for book in books %}
+          <div class="book-card">
+            <div class="book-cover-wrapper">
+              <img class="book-cover" src="https://covers.openlibrary.org/b/isbn/{{ book.isbn }}-L.jpg?default=false" alt="Cover" onerror="this.onerror=null; this.src='https://placehold.co/400x600/e9ecef/495057?text=No+Cover';">
+            </div>
+            <div class="book-info">
+              <h2 class="book-title">{{ book.title }}</h2>
+              <div class="meta-year">Published: {{ book.publication_year or 'Unknown' }}</div>
+              <div class="author-info">
+                <div class="author-name">{{ book.author.name }}</div>
+                <div class="author-dates">({{ book.author.birth_date.year }} - {{ book.author.date_of_death.year if book.author.date_of_death else 'Present' }})</div>
+              </div>
+
+              <div class="card-actions">
+                <form action="{{ url_for('delete_book', id=book.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete &ldquo;{{ book.title }}&rdquo; permanently?');">
+                  <button type="submit" class="delete-btn">Delete Book</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- Displayed if the database array comes back completely empty -->
+        <div class="no-results">
+          <h3>No books found matching "{{ current_search }}"</h3>
+          <p>Double-check your spelling or <a href="/">clear the search filter</a> to view the whole catalog.</p>
+        </div>
+      {% endif %}
+
+    </div>
+
+    <div class="spacer-v-30"></div>
+
+    <div class="controls-bar">
+        <form action="{{ url_for('add_book') }}" method="GET">
+                  <button type="submit" class="delete-btn">Add Book</button>
+        </form>
+    </div>
+
+  </body>
+</html>

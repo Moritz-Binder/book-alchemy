@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Book - Library</title>
+    <style>
+      /* --- Inherited Base Styles from Gallery --- */
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fb;
+        color: #333;
+        padding: 40px 20px;
+      }
+      .container {
+        max-width: 600px; /* Snug width perfect for form cards */
+        margin: 0 auto;
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+      }
+
+      /* --- Form Card Frame --- */
+      .form-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      /* --- Structural Form Inputs Stack --- */
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .form-group label {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        font-weight: 600;
+      }
+      .form-group input, 
+      .form-group select {
+        padding: 10px 14px;
+        font-size: 0.95rem;
+        border: 1px solid #dcdde1;
+        border-radius: 6px;
+        outline: none;
+        background-color: #f8f9fa;
+        color: #2c3e50;
+        transition: border-color 0.2s;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: #3498db;
+        background-color: #fff;
+      }
+
+      /* --- Toggleable New Author Container --- */
+      .author-box {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 10px 0 25px 0;
+      }
+      .author-box h3 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #2c3e50;
+        font-size: 1.05rem;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 8px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* --- Submit & Action Buttons --- */
+      .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s, box-shadow 0.2s;
+        margin-top: 10px;
+      }
+      .submit-btn:hover {
+        background-color: #2980b9;
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+      }
+
+      .actions-bar {
+        margin-top: 25px;
+        text-align: center;
+      }
+      .back-link {
+        color: #7f8c8d;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: color 0.2s;
+      }
+      .back-link:hover {
+        color: #2c3e50;
+      }
+
+      /* --- Flash Messages --- */
+      .flash-messages {
+        margin-bottom: 20px;
+      }
+      .alert {
+        padding: 12px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .alert-success {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+      }
+      .alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="container">
+      <h1>⚡ Add Book to Collection</h1>
+
+      <!-- Flash Messages Section -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-messages">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Core Form Card -->
+      <div class="form-card">
+        <form action="/add_book" method="POST">
+          
+          <div class="form-group">
+            <label for="title">Book Title</label> 
+            <input type="text" id="title" name="title" placeholder="e.g., The Great Gatsby" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="isbn">ISBN</label> 
+            <input type="text" id="isbn" name="isbn" placeholder="e.g., 9780743273565" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="publication_year">Publication Year</label> 
+            <input type="number" id="publication_year" name="publication_year" placeholder="e.g., 1925">
+          </div>
+
+          <div class="form-group">
+            <label for="author_id">Author Assignment</label>
+            <select id="author_id" name="author_id" required onchange="toggleNewAuthorForm()">
+              <option value="" disabled selected>Choose an existing author...</option>
+              <option value="new_author">➕ Add a New Author</option>
+              {% for author in authors %}
+                <option value="{{ author.id }}">{{ author.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Slide-out New Author Section -->
+          <div id="new_author_form" class="hidden author-box">
+            <h3>👤 New Author Identity Record</h3>
+            
+            <div class="form-group">
+              <label for="author_name">Full Name</label> 
+              <input type="text" id="author_name" name="author_name" placeholder="e.g., F. Scott Fitzgerald">
+            </div>
+            
+            <div class="form-group">
+              <label for="birthdate">Date of Birth</label> 
+              <input type="date" id="birthdate" name="birthdate">
+            </div>
+             
+            <div class="form-group">
+              <label for="date_of_death">Date of Death (Leave blank if alive)</label> 
+              <input type="date" id="date_of_death" name="date_of_death">
+            </div>
+          </div>
+        
+          <button type="submit" class="submit-btn">Save Book to Library</button> 
+        </form>
+      </div>
+
+      <!-- Footer Control Navigation -->
+      <div class="actions-bar">
+        <a href="/" class="back-link">← Return to Book Gallery</a>
+      </div>
+    </div>
+
+    <script>
+      function toggleNewAuthorForm() {
+        const authorSelect = document.getElementById('author_id');
+        const newAuthorForm = document.getElementById('new_author_form');
+        const newAuthorInput = document.getElementById('author_name');
+
+        if (authorSelect.value === 'new_author') {
+          newAuthorForm.classList.remove('hidden');
+          newAuthorInput.setAttribute('required', 'required');
+          newAuthorInput.focus(); // Smoothly focus the user's cursor onto the name field
+        } else {
+          newAuthorForm.classList.add('hidden');
+          newAuthorInput.removeAttribute('required');
+        }
+      }
+    </script>
+
+  </body>
+</html>
